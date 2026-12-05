@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ScamSathi — a calm, plain-language scam-checking companion for messages, links, and phone calls.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>ScamSathi — Calm Scam Checker</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <a href="#main-content" class="brand-identity">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2.5L4.5 6.8V13.8C4.5 19.6 8.5 24.4 14 25.8C19.5 24.4 23.5 19.6 23.5 13.8V6.8L14 2.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9.8 14.2L12.7 17.1L18.4 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="site-title">ScamSathi</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Page sections">
+          <a href="#checker-heading" class="nav-link" data-i18n="navCheck">Check</a>
+          <a href="#patterns-heading" class="nav-link" data-i18n="navPatterns">Scam types</a>
+          <a href="#learn-heading" class="nav-link" data-i18n="navLearn">Approach &amp; Hook</a>
+          <a href="#privacy-heading" class="nav-link" data-i18n="navPrivacy">Privacy</a>
+        </nav>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="lang-toggle-btn"
+            class="chip-btn"
+            aria-label="Switch language between English and Hindi"
+            aria-pressed="false"
+          >
+            हिन्दी
+          </button>
+          <button
+            type="button"
+            id="text-size-btn"
+            class="chip-btn"
+            aria-label="Increase text size for easier reading"
+            aria-pressed="false"
+          >
+            A+
+          </button>
+          <span id="engine-status-pill" class="status-pill" aria-live="polite">
+            Checking mode...
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-block">
+        <h1 class="hero-title" data-i18n="heroTitle">Spot scam signs calmly before you reply, click, or pay.</h1>
+        <p class="site-tagline" data-i18n="tagline">
+          Check a suspicious message, website link, or phone call in plain English—with clear clues, honest limits, and safe next steps.
+        </p>
+        <ul class="trust-pills" aria-label="Core promises">
+          <li class="trust-pill" data-i18n="trustNoLogin">No account or sign-in</li>
+          <li class="trust-pill" data-i18n="trustNoOpen">Links checked as text only (never opened)</li>
+          <li class="trust-pill" data-i18n="trustNoStore">Nothing saved or logged by default</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Calm Quick Triage Bar for someone currently under pressure -->
+    <div class="triage-strip">
+      <p class="triage-text" data-i18n="triagePrompt">
+        On a stressful call or feeling rushed right now?
+      </p>
+      <button type="button" id="quick-calm-btn" class="btn btn-calm-outline" data-i18n="triageBtn">
+        Pause now (calm guide)
+      </button>
+    </div>
+
+    <!-- Optional 60-second Guided Demo Banner -->
+    <section id="demo-tour-banner" class="card demo-tour-card" aria-label="60-second demo guide" hidden>
+      <div class="demo-tour-top">
+        <span class="meta-badge" data-i18n="demoBadge">60-Second Guided Demo</span>
+        <button type="button" id="close-demo-tour-btn" class="text-link-btn" data-i18n="closeBtn">Close</button>
+      </div>
+      <ol class="demo-steps-strip">
+        <li id="demo-step-1" class="demo-step is-done" data-i18n="demoStep1">1. Sample loaded</li>
+        <li id="demo-step-2" class="demo-step is-active" data-i18n="demoStep2">2. Clues &amp; honest limits</li>
+        <li id="demo-step-3" class="demo-step" data-i18n="demoStep3">3. Pause &amp; safe summary</li>
+      </ol>
+    </section>
+
+    <!-- Step 1: Choose mode & submit -->
+    <section class="card checker-card" aria-labelledby="checker-heading">
+      <div class="checker-top-row">
+        <h2 id="checker-heading" class="section-heading" data-i18n="checkerHeading">What do you want to check?</h2>
+        <button type="button" id="run-demo-btn" class="chip-btn chip-btn-accent" data-i18n="runDemoBtn">
+          Run 1-min demo
+        </button>
+      </div>
+
+      <div class="mode-selector" role="tablist" aria-label="Choose what to check">
+        <button
+          type="button"
+          id="tab-message"
+          class="mode-btn is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="check-form"
+          tabindex="0"
+          data-mode="message"
+        >
+          <span class="mode-title" data-i18n="modeMessageTitle">Check a message</span>
+          <span class="mode-desc" data-i18n="modeMessageDesc">SMS, WhatsApp, email, job or payment text</span>
+        </button>
+        <button
+          type="button"
+          id="tab-link"
+          class="mode-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="check-form"
+          tabindex="-1"
+          data-mode="link"
+        >
+          <span class="mode-title" data-i18n="modeLinkTitle">Check a link</span>
+          <span class="mode-desc" data-i18n="modeLinkDesc">Inspect a web address without opening it</span>
+        </button>
+        <button
+          type="button"
+          id="tab-call"
+          class="mode-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="check-form"
+          tabindex="-1"
+          data-mode="call"
+        >
+          <span class="mode-title" data-i18n="modeCallTitle">Describe a call or offer</span>
+          <span class="mode-desc" data-i18n="modeCallDesc">Write what someone told you on the phone</span>
+        </button>
+      </div>
+
+      <form id="check-form" class="check-form" role="tabpanel" aria-labelledby="tab-message" novalidate>
+        <div class="field-group">
+          <div class="label-row">
+            <label id="input-label" for="check-input" class="input-label">
+              Paste the suspicious message here
+            </label>
+            <div class="label-actions">
+              <button type="button" id="paste-btn" class="text-link-btn" data-i18n="pasteBtn" hidden>
+                Paste from clipboard
+              </button>
+              <button type="button" id="toggle-samples-btn" class="text-link-btn" aria-expanded="false" aria-controls="samples-panel" data-i18n="trySampleBtn">
+                Try a sample
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant quick-sample pills for 1-click testing -->
+          <div id="quick-sample-bar" class="quick-sample-bar" aria-label="Quick fictional samples"></div>
+
+          <!-- Full collapsible sample drawer -->
+          <div id="samples-panel" class="samples-panel" hidden>
+            <div class="samples-header">
+              <p class="samples-intro" data-i18n="samplesIntro">
+                Fictional examples to test how ScamSathi works (includes a 60-second demo spotlight):
+              </p>
+              <button type="button" id="close-samples-btn" class="text-link-btn" aria-label="Close sample list" data-i18n="closeBtn">
+                Close
+              </button>
+            </div>
+            <div id="samples-list" class="samples-list"></div>
+          </div>
+
+          <div id="sample-why-box" class="sample-why-box" hidden aria-live="polite">
+            <p class="sample-why-title" data-i18n="sampleWhyTitle">Why this sample may be risky:</p>
+            <p id="sample-why-text" class="sample-why-text"></p>
+          </div>
+
+          <textarea
+            id="check-input"
+            name="checkInput"
+            rows="5"
+            maxlength="5000"
+            class="check-textarea"
+            aria-describedby="input-help privacy-note"
+            placeholder="Example: Someone sent an SMS saying your bank account will be blocked today unless you update KYC at a link..."
+          ></textarea>
+
+          <input
+            id="link-input"
+            name="linkInput"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="2048"
+            class="check-url-input"
+            aria-describedby="input-help privacy-note"
+            placeholder="Example: https://hdfcbank.secure-kyc-update.example/verify"
+            hidden
+          >
+
+          <div class="voice-row">
+            <p id="input-help" class="help-text" data-i18n="inputHelp">
+              No account or sign-in needed. You can remove your name or phone number before checking if you prefer.
+            </p>
+            <div class="input-meta-right">
+              <span id="char-count" class="char-count" aria-live="off">0 / 5000</span>
+              <button type="button" id="voice-input-btn" class="chip-btn chip-btn-voice" hidden>
+                Speak instead of typing
+              </button>
+            </div>
+          </div>
+          <p id="voice-status" class="help-text" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div id="form-error" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+        <div class="action-row">
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            Check this safely
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-secondary" data-i18n="clearBtn">
+            Clear my input
+          </button>
+        </div>
+
+        <p id="privacy-note" class="privacy-note">
+          ScamSathi does not save, log, or require sign-in for your text. Links are inspected as plain text only and are never opened.
+        </p>
+      </form>
+    </section>
+
+    <!-- Step 2: Results section -->
+    <section
+      id="results-section"
+      class="card results-card"
+      aria-labelledby="results-heading"
+      aria-live="polite"
+      tabindex="-1"
+      hidden
+    >
+      <div class="results-header-row">
+        <div class="results-top-meta">
+          <span id="analysis-mode-badge" class="meta-badge">Demo analysis</span>
+          <span id="content-type-badge" class="meta-badge meta-badge-neutral">Message</span>
+        </div>
+        <button type="button" id="listen-result-btn" class="chip-btn" hidden>
+          Read aloud
+        </button>
+      </div>
+
+      <div id="fallback-banner" class="inline-alert inline-alert-info" hidden></div>
+
+      <!-- 3-step visual level indicator (uses text + active border/check, never color alone) -->
+      <div class="risk-scale" aria-hidden="true">
+        <span id="scale-unknown" class="scale-step" data-i18n="scaleUnknown">Unable to assess</span>
+        <span id="scale-caution" class="scale-step" data-i18n="scaleCaution">Needs caution</span>
+        <span id="scale-high" class="scale-step" data-i18n="scaleHigh">High risk signs</span>
+      </div>
+
+      <div id="risk-banner" class="risk-banner">
+        <div class="risk-title-row">
+          <span id="risk-icon" class="risk-icon" aria-hidden="true"></span>
+          <h2 id="results-heading" class="risk-heading">Needs caution</h2>
+        </div>
+        <p id="risk-summary" class="risk-summary"></p>
+      </div>
+
+      <!-- Highlighted message preview (safe text nodes + mark tags) -->
+      <div id="highlight-box" class="sub-card" hidden>
+        <h3 class="sub-heading" data-i18n="highlightedHeading">Where the clues appear in your text</h3>
+        <p id="highlighted-text" class="highlighted-text"></p>
+      </div>
+
+      <!-- URL parts & ownership breakdown -->
+      <div id="url-breakdown-box" class="sub-card" hidden>
+        <h3 class="sub-heading" data-i18n="urlBreakdownHeading">Who actually owns this link? (Text only—never opened)</h3>
+        <div id="url-ownership-visual" class="url-ownership-visual"></div>
+        <dl class="url-parts-grid">
+          <div class="url-part-item">
+            <dt data-i18n="partDomainLabel">Actual website owner</dt>
+            <dd id="part-domain" class="mono-text"></dd>
+          </div>
+          <div class="url-part-item">
+            <dt data-i18n="partSubdomainLabel">Extra front part (subdomain)</dt>
+            <dd id="part-subdomain" class="mono-text"></dd>
+          </div>
+          <div class="url-part-item">
+            <dt data-i18n="partProtocolLabel">Connection type</dt>
+            <dd id="part-protocol" class="mono-text"></dd>
+          </div>
+          <div class="url-part-item">
+            <dt data-i18n="partPathLabel">Page path</dt>
+            <dd id="part-path" class="mono-text"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Approach & Hook card -->
+      <div id="approach-hook-box" class="sub-card approach-hook-card" hidden>
+        <h3 class="sub-heading" data-i18n="approachHookHeading">How this contact works</h3>
+        <div class="two-col-grid">
+          <div>
+            <p class="mini-label" data-i18n="approachMini">Approach (how they reached you)</p>
+            <p id="result-approach" class="body-compact"></p>
+          </div>
+          <div>
+            <p class="mini-label" data-i18n="hookMini">Hook (how they build trust or pressure)</p>
+            <p id="result-hook" class="body-compact"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warning signs -->
+      <div class="sub-card">
+        <h3 class="sub-heading" data-i18n="cluesHeading">Clues observed</h3>
+        <ul id="warning-signs-list" class="clues-list"></ul>
+        <p id="no-clues-msg" class="body-compact" data-i18n="noCluesMsg" hidden>
+          No specific high-risk phrases stood out, though unexpected requests still deserve a quick check.
+        </p>
+      </div>
+
+      <!-- What this tool could not verify -->
+      <div class="sub-card uncertainty-card">
+        <h3 class="sub-heading" data-i18n="uncertaintyHeading">What ScamSathi could not verify</h3>
+        <ul id="uncertainties-list" class="bullet-list"></ul>
+      </div>
+
+      <!-- Safest next steps -->
+      <div class="sub-card next-steps-card">
+        <h3 class="sub-heading" data-i18n="nextStepsHeading">Safest next steps (easiest first)</h3>
+        <ol id="actions-list" class="numbered-list"></ol>
+      </div>
+
+      <!-- Prominent Pause + Safe report buttons -->
+      <div class="results-cta-bar">
+        <button type="button" id="open-pause-btn" class="btn btn-primary btn-large" data-i18n="openPauseBtn">
+          Open "Pause before you act" checklist
+        </button>
+        <button type="button" id="open-report-btn" class="btn btn-secondary" data-i18n="openReportBtn">
+          Copy or save safe summary
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 3: Pause before you act dedicated screen -->
+    <section
+      id="pause-section"
+      class="card pause-card"
+      aria-labelledby="pause-heading"
+      tabindex="-1"
+      hidden
+    >
+      <div class="pause-header">
+        <button type="button" id="back-to-results-btn" class="text-link-btn" data-i18n="backToResult">
+          ← Back to my result
+        </button>
+        <div class="pause-header-right">
+          <button type="button" id="listen-pause-btn" class="chip-btn" hidden>
+            Read aloud
+          </button>
+          <span class="meta-badge meta-badge-calm" data-i18n="takeYourTime">Take your time</span>
+        </div>
+      </div>
+
+      <h2 id="pause-heading" class="section-heading" data-i18n="pauseHeading">Pause before you act</h2>
+      <p class="pause-intro" data-i18n="pauseIntro">
+        Scammers rely on rush and fear. You do not need to decide right this second. Choose the situation that fits you best:
+      </p>
+
+      <div class="pause-path-tabs" role="tablist" aria-label="Choose your situation">
+        <button
+          type="button"
+          id="pause-tab-before"
+          class="pause-path-btn is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="pause-checklist-panel"
+          tabindex="0"
+          data-i18n="pauseTabBefore"
+        >
+          I haven’t replied or paid yet
+        </button>
+        <button
+          type="button"
+          id="pause-tab-after"
+          class="pause-path-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="pause-checklist-panel"
+          tabindex="-1"
+          data-i18n="pauseTabAfter"
+        >
+          I already shared info or paid
+        </button>
+      </div>
+
+      <div id="pause-checklist-panel" role="tabpanel" aria-labelledby="pause-tab-before">
+        <ul id="pause-checklist" class="pause-checklist"></ul>
+      </div>
+
+      <div id="pause-calm-callout" class="sub-card emergency-note">
+        <h3 class="sub-heading" data-i18n="pauseCalloutHeading">Remember: It is always okay to hang up and verify</h3>
+        <p class="body-compact" data-i18n="pauseCalloutBody">
+          Real banks, delivery companies, and government offices will never punish you for hanging up and calling them back on an official number you look up yourself.
+        </p>
+      </div>
+    </section>
+
+    <!-- Safe Report Preview & Copy/Save/Share Drawer -->
+    <section
+      id="report-section"
+      class="card report-card"
+      aria-labelledby="report-heading"
+      tabindex="-1"
+      hidden
+    >
+      <div class="pause-header">
+        <button type="button" id="close-report-btn" class="text-link-btn" data-i18n="backToResult">
+          ← Back to my result
+        </button>
+        <span class="meta-badge meta-badge-calm" data-i18n="piiMaskedBadge">Personal details masked</span>
+      </div>
+
+      <h2 id="report-heading" class="section-heading" data-i18n="reportHeading">Safe summary to share or save</h2>
+      <p class="body-compact" data-i18n="reportIntro">
+        Obvious phone numbers, email addresses, card/account numbers, and OTP codes are masked below before you copy or share this with someone you trust.
+      </p>
+
+      <label for="report-preview" class="sr-only">Safe summary preview</label>
+      <textarea id="report-preview" class="report-textarea" rows="11" readonly></textarea>
+
+      <div class="action-row">
+        <button type="button" id="copy-report-btn" class="btn btn-primary" data-i18n="copyBtn">
+          Copy safe summary
+        </button>
+        <button type="button" id="download-report-btn" class="btn btn-secondary" data-i18n="downloadBtn">
+          Save as text file
+        </button>
+        <button type="button" id="print-report-btn" class="btn btn-secondary" data-i18n="printBtn">
+          Print / Save PDF
+        </button>
+        <button type="button" id="share-report-btn" class="btn btn-secondary" data-i18n="shareBtn" hidden>
+          Share summary
+        </button>
+      </div>
+      <p id="report-feedback" class="help-text" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Common scam patterns grid -->
+    <section class="card patterns-card" aria-labelledby="patterns-heading">
+      <h2 id="patterns-heading" class="section-heading" data-i18n="patternsHeading">Common scam patterns ScamSathi checks for</h2>
+      <p class="body-compact learn-intro" data-i18n="patternsIntro">
+        Knowing these everyday tricks makes them easier to spot when you are busy or worried. Select any card to try a fictional example.
+      </p>
+      <div class="patterns-grid">
+        <button type="button" class="pattern-tile" data-sample-id="demo-digital-arrest">
+          <span class="pattern-title" data-i18n="pat1Title">Fake police &amp; "digital arrest"</span>
+          <span class="pattern-desc" data-i18n="pat1Desc">Video calls claiming a parcel or Aadhaar case, ordering you not to hang up.</span>
+        </button>
+        <button type="button" class="pattern-tile" data-sample-id="sms-bank-kyc">
+          <span class="pattern-title" data-i18n="pat2Title">Bank &amp; KYC freeze threats</span>
+          <span class="pattern-desc" data-i18n="pat2Desc">Urgent SMS warnings that your account or SIM will stop today unless you tap a link.</span>
+        </button>
+        <button type="button" class="pattern-tile" data-sample-id="whatsapp-job-fee">
+          <span class="pattern-title" data-i18n="pat3Title">Upfront-fee job offers</span>
+          <span class="pattern-desc" data-i18n="pat3Desc">Easy work-from-home offers asking for a refundable registration deposit.</span>
+        </button>
+        <button type="button" class="pattern-tile" data-sample-id="link-lookalike">
+          <span class="pattern-title" data-i18n="pat4Title">Lookalike website links</span>
+          <span class="pattern-desc" data-i18n="pat4Desc">Addresses hiding a fake domain behind a trusted bank or courier name.</span>
+        </button>
+        <button type="button" class="pattern-tile" data-sample-id="investment-guaranteed">
+          <span class="pattern-title" data-i18n="pat5Title">Guaranteed profit groups</span>
+          <span class="pattern-desc" data-i18n="pat5Desc">Trading tips promising risk-free double returns if you pay before tonight.</span>
+        </button>
+        <button type="button" class="pattern-tile" data-sample-id="benign-otp-notice">
+          <span class="pattern-title" data-i18n="pat6Title">Compare with a normal alert</span>
+          <span class="pattern-desc" data-i18n="pat6Desc">See how ScamSathi avoids shouting "SCAM" at routine bank OTP reminders.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Educational section: Approach vs Hook -->
+    <section class="card learn-card" aria-labelledby="learn-heading">
+      <h2 id="learn-heading" class="section-heading" data-i18n="learnHeading">Learn the two parts of most scams</h2>
+      <p class="body-compact learn-intro" data-i18n="learnIntro">
+        Spotting how a scam works makes it much easier to stop and check before acting.
+      </p>
+      <div class="two-col-grid">
+        <div class="learn-tile">
+          <h3 class="sub-heading" data-i18n="learnApproachTitle">1. The Approach</h3>
+          <p class="body-compact" data-i18n="learnApproachBody">
+            How they first reach you: an unexpected SMS, WhatsApp message, email, job invite, or phone call pretending to be a bank, courier, police officer, or relative.
+          </p>
+        </div>
+        <div class="learn-tile">
+          <h3 class="sub-heading" data-i18n="learnHookTitle">2. The Hook</h3>
+          <p class="body-compact" data-i18n="learnHookBody">
+            How they build trust or panic: threatening arrest or an account block in 2 hours, telling you not to tell family, or promising guaranteed easy money.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Privacy & Limits section -->
+    <section class="card privacy-card" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading" class="section-heading" data-i18n="privacySectionHeading">How ScamSathi protects your privacy &amp; stays honest</h2>
+      <div class="three-col-grid">
+        <div class="privacy-tile">
+          <h3 class="sub-heading" data-i18n="priv1Title">Nothing stored</h3>
+          <p class="body-compact" data-i18n="priv1Body">
+            No account needed. Messages, call notes, and URLs are checked for the current request and are not saved or logged.
+          </p>
+        </div>
+        <div class="privacy-tile">
+          <h3 class="sub-heading" data-i18n="priv2Title">Links never visited</h3>
+          <p class="body-compact" data-i18n="priv2Body">
+            ScamSathi inspects only the characters in a web address. It never opens a link or fetches remote pages.
+          </p>
+        </div>
+        <div class="privacy-tile">
+          <h3 class="sub-heading" data-i18n="priv3Title">Guidance, not proof</h3>
+          <p class="body-compact" data-i18n="priv3Body">
+            No automated check can prove a message or website is safe or fake. Always verify through an official channel you find yourself.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerText">
+        ScamSathi offers cautious guidance only—it cannot prove a message or website is safe or fake, and never contacts anyone or opens links for you.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
