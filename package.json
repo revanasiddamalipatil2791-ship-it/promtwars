@@ -1,0 +1,16 @@
+{
+  "name": "scamsathi",
+  "version": "1.0.0",
+  "description": "ScamSathi — a calm, plain-English scam-checking companion for messages, links, and calls.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "build": "node --check server.mjs public/app.js lib/aiProvider.mjs lib/demoAnalyzer.mjs lib/linkInspector.mjs lib/samples.mjs lib/schema.mjs",
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
